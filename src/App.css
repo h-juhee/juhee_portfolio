@@ -587,7 +587,11 @@ figcaption {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: 16px;
+    gap: 80px;
+  }
+
+  .profile-portrait{
+    width: 140px;
   }
 
   .profile-bio .profile-identity {
