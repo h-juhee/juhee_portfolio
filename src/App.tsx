@@ -441,11 +441,18 @@ function App() {
               <h1 id="name" lang="en">HONG JUHEE</h1>
               <p lang="en">I build the interfaces people use and the systems behind them.</p>
             </div>
-            <a className="panel-link" href="#about" aria-label="View all, starting with About" lang="en">View all <span aria-hidden="true">→</span></a>
+            <div className="hero-navigation">
+              <a className="panel-link" href="#about" aria-label="View all, starting with About" lang="en">View all <span aria-hidden="true">→</span></a>
+              <p className="hero-scroll-hint" lang="en">
+                <span className="hero-scroll-wheel">Scroll <span aria-hidden="true">↓</span></span>
+                <span className="hero-scroll-touch">Swipe left <span aria-hidden="true">←</span></span>
+              </p>
+            </div>
           </div>
         </section>
         <section id="about" className="portfolio-panel" aria-label="소개, 회사 경력 및 교육 이력">
           <div className="wrap panel-content">
+            {mobileGallery && <p className="mobile-scroll-hint about-scroll-hint" lang="en">Scroll down <span aria-hidden="true">↓</span></p>}
             <div className="profile-section">
               <div className="profile-bio">
                 <img className="profile-portrait" src={import.meta.env.BASE_URL + 'juhee-portrait.jpg'} alt="홍주희 프로필 사진" width={1280} height={1597} loading="lazy" />
@@ -492,9 +499,11 @@ function App() {
                 </ul>
               </div>
             </section>
+            {mobileGallery && <p className="mobile-scroll-hint" lang="en">Swipe left for Work <span aria-hidden="true">←</span></p>}
           </div>
         </section>
         <section id="work" className="portfolio-panel work-gallery" aria-label="프로젝트">
+          {mobileGallery && <p className="mobile-scroll-hint" lang="en">Scroll down for projects <span aria-hidden="true">↓</span></p>}
           <div
             className="work-grid"
             ref={gallery}
@@ -605,6 +614,7 @@ function App() {
               )
             })}
           </div>
+          {mobileGallery && <p className="mobile-scroll-hint" lang="en">Swipe left for Contact <span aria-hidden="true">←</span></p>}
         </section>
         <section id="end" className="portfolio-panel contact-panel" tabIndex={-1} aria-labelledby="contact-title">
           <div className="contact-guide" aria-hidden="true"><span /></div>
