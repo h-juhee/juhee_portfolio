@@ -2,9 +2,11 @@
 
 export function galleryLayoutPosition(position: number, lastCard: number) {
   if (lastCard < 1) return position
-  const start = Math.max(0, 1 - position)
-  const end = Math.max(0, 1 - (lastCard - position))
-  return position + .85 * start - .45 * end
+  if (lastCard === 1) return .4 + position * .2
+  // Ease the edge framing into the main track without a sudden change in speed.
+  const start = Math.max(0, 1 - position / 1.8)
+  const end = Math.max(0, 1 - (lastCard - position) / 1.1)
+  return position + .85 * start ** 2 - .45 * end ** 2
 }
 
 export function advanceGallery(motion: GalleryMotion, now: number, reduced: boolean, lastCard: number) {
@@ -17,7 +19,7 @@ export function advanceGallery(motion: GalleryMotion, now: number, reduced: bool
   }
 
   // A critically damped spring preserves velocity when new wheel input arrives.
-  const rate = 16
+  const rate = 22
   const error = motion.position - motion.target
   const decay = Math.exp(-rate * elapsed)
   const slope = motion.velocity + rate * error
@@ -35,3 +37,6 @@ export function advanceGallery(motion: GalleryMotion, now: number, reduced: bool
   }
 }
 
+export function galleryRibbonDepth(offset: number) {
+  return -.32 * Math.exp(-offset * offset * 1.25)
+}

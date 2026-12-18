@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState, type RefObject } from 'react'
-import { advanceGallery, galleryLayoutPosition, type GalleryMotion } from './galleryMotion'
+import { advanceGallery, galleryLayoutPosition, galleryRibbonDepth, type GalleryMotion } from './galleryMotion'
 
 type Card = { id: string; title: string; period: string; screen?: string }
 type Props = {
@@ -156,8 +156,6 @@ export function GallerySurface({ cards, motionRef, onReady, onOpen }: Props) {
     let visible = false
     let width = 0
     let height = 0
-    let previousFrame = 0
-    let scrollEnergy = 0
 
     const render = (now: number) => {
       if (!visible) return
@@ -168,14 +166,10 @@ export function GallerySurface({ cards, motionRef, onReady, onOpen }: Props) {
       advanceGallery(motion, now, motionPreference.matches, cards.length - 1)
       const current = galleryLayoutPosition(motion.position, cards.length - 1)
       const reduced = motionPreference.matches
-      const elapsed = previousFrame ? Math.min(50, now - previousFrame) : 16.7
-      previousFrame = now
-      const speed = reduced ? 0 : Math.min(1, Math.abs(motion.velocity) / 3.4)
-      scrollEnergy = reduced ? 0 : scrollEnergy + (speed - scrollEnergy) * (1 - Math.exp(-elapsed / 150))
       const cardWidth = Math.min(width * (width <= 680 ? .67 : .38), 750, height * .96)
       const cardHeight = Math.min(cardWidth / (width <= 680 ? 1.25 : 1.6), height * .67)
-      const focal = Math.max(550, width * .88)
-      const stride = cardWidth + 14
+      const focal = Math.max(800, width * 1.05)
+      const stride = cardWidth + 9
       const offsets = cards.map((_, index) => index - current)
       const order = offsets.map((offset, index) => ({ offset, index })).sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset))
 
@@ -213,16 +207,15 @@ export function GallerySurface({ cards, motionRef, onReady, onOpen }: Props) {
         const progress = reduced ? 1 : Math.min(1, (now - response.started) / hoverDuration)
         const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress)
         response.value = response.from + (response.target - response.from) * eased
-        const dent = response.value * cardHeight * .29
+        const dent = response.value * cardHeight * .13
         const center = offset * stride
+        const leftDepth = galleryRibbonDepth((center - cardWidth / 2) / cardWidth) * cardWidth
+        const rightDepth = galleryRibbonDepth((center + cardWidth / 2) / cardWidth) * cardWidth
         const surface = (x: number, y: number) => {
-          const u = (x - center) / (cardWidth * .5)
-          const v = y / (cardHeight * .5)
-          const arc = -x * x / (width * 2.55)
-          const ribbon = Math.sin(x / cardWidth * 2.45 + .9) * cardHeight * .29
-          const arch = Math.max(0, 1 - u * u)
-          const scrollBend = arch * scrollEnergy * cardHeight * .045
-          return arc + ribbon + scrollBend - dent * arch * Math.max(0, 1 - v * v)
+          const u = (x - center) / cardWidth + .5
+          const v = y / cardHeight + .5
+          const interior = Math.sin(Math.PI * u) * Math.sin(Math.PI * v)
+          return leftDepth + (rightDepth - leftDepth) * u - dent * interior ** 4
         }
 
         let minX = Infinity
@@ -239,12 +232,11 @@ export function GallerySurface({ cards, motionRef, onReady, onOpen }: Props) {
             const depth = surface(x, y)
             const scale = focal / (focal - depth)
             const dx = surface(x + 1, y) - depth
-            const bank = Math.max(-.09, Math.min(.09, dx * .16))
-            const px = (x - y * bank) * scale
+            const px = x * scale
             const py = y * scale
             const dy = (surface(x, y + 1) - depth)
             const normal = (-dx * -.32 - dy * .4 + .86) / Math.hypot(dx, dy, 1)
-            const shade = Math.min(1.27, .58 + normal * .43 + response.value * .1)
+            const shade = .65 + normal * .42 + depth / cardWidth * .22
             vertexData[cursor++] = px / (width / 2)
             vertexData[cursor++] = -py / (height / 2)
             vertexData[cursor++] = u
@@ -296,7 +288,6 @@ export function GallerySurface({ cards, motionRef, onReady, onOpen }: Props) {
     resize.observe(canvas)
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      previousFrame = 0
       cancelAnimationFrame(frame)
       if (visible) frame = requestAnimationFrame(render)
     })

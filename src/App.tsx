@@ -2,7 +2,7 @@
 import { career, featured, galleryProjects, profile, type Project } from './projects'
 import { GallerySurface } from './GallerySurface'
 import { LensSurface } from './LensSurface'
-import { advanceGallery, galleryLayoutPosition, type GalleryMotion } from './galleryMotion'
+import { advanceGallery, galleryLayoutPosition, galleryRibbonDepth, type GalleryMotion } from './galleryMotion'
 import './App.css'
 
 const screenUrl = (file: string) => import.meta.env.BASE_URL + 'screens/' + file
@@ -284,7 +284,7 @@ function App() {
         event.preventDefault()
         const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1
         const width = gallery.current?.clientWidth ?? element.clientWidth
-        moveGallery(delta * unit * 2.4 / Math.max(260, width * .57))
+        moveGallery(delta * unit * 4.2 / Math.max(260, width * .57))
         return
       }
       if (panel && !atScrollEdge(panel, direction)) return
@@ -544,7 +544,7 @@ function App() {
               suppressClick.current = false
             }}
           >
-            {!mobileGallery && <><GallerySurface
+            {!mobileGallery && <GallerySurface
               cards={galleryProjects}
               motionRef={motion}
               onReady={onRendererReady}
@@ -552,57 +552,30 @@ function App() {
                 const project = galleryProjects.find(item => item.id === id)
                 if (project) setProjectDetail({ project, scene })
               }}
-            />
-            <svg className="gallery-optics" width="0" height="0" aria-hidden="true">
-              <defs>
-                <filter id="gallery-bend" x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
-                  <feImage href={import.meta.env.BASE_URL + 'gallery-curvature.png'} preserveAspectRatio="none" result="curve" />
-                  <feDisplacementMap in="SourceGraphic" in2="curve" scale="86" xChannelSelector="R" yChannelSelector="G" />
-                </filter>
-                <filter id="gallery-hover-dent" x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
-                  <feImage href={import.meta.env.BASE_URL + 'gallery-curvature.png'} preserveAspectRatio="none" result="curve" />
-                  <feDisplacementMap in="SourceGraphic" in2="curve" scale="86" xChannelSelector="R" yChannelSelector="G" result="curved" />
-                  <feImage href={import.meta.env.BASE_URL + 'gallery-hover-dent.png'} preserveAspectRatio="none" result="dent" />
-                  <feDisplacementMap in="curved" in2="dent" scale="66" xChannelSelector="R" yChannelSelector="G" />
-                </filter>
-              </defs>
-            </svg></>}
+            />}
             {galleryProjects.map((project, index) => {
               const offset = index - galleryLayoutPosition(galleryPosition, lastGalleryCard)
               const hidden = !mobileGallery && Math.abs(offset) > 1.7
-              const bend = Math.min(.063, .037 + Math.abs(offset) * .015)
-              const skew = Math.max(-.028, Math.min(.028, offset * .024))
+              const leftDepth = galleryRibbonDepth(offset - .5)
+              const rightDepth = galleryRibbonDepth(offset + .5)
+              const depth = (leftDepth + rightDepth) / 2
+              const angle = Math.atan(leftDepth - rightDepth)
               return (
                 <article
                   className="work-card"
                   key={project.id}
                   aria-hidden={hidden}
-                  style={mobileGallery ? undefined : { transform: `translate3d(calc(${offset * 100 - 50}% + ${offset * 10}px), -50%, 0)` }}
+                  style={mobileGallery ? undefined : { transform: `translate3d(calc(${offset * 100 - 50}% + ${offset * 9}px), -50%, calc(var(--card-width) * ${depth})) rotateY(${angle}rad)` }}
                 >
-                  {!mobileGallery && <svg className="gallery-optics" width="0" height="0" aria-hidden="true">
-                    <clipPath id={`card-curve-${project.id}`} clipPathUnits="objectBoundingBox">
-                      <path d={`M .035 ${bend + skew} Q .5 ${-bend / 2} .965 ${bend - skew}
-                        Q 1 ${bend - skew + .012} 1 ${bend - skew + .07}
-                        L 1 ${1 - bend - skew - .07}
-                        Q 1 ${1 - bend - skew - .012} .965 ${1 - bend - skew}
-                        Q .5 ${1 + bend / 2} .035 ${1 - bend + skew}
-                        Q 0 ${1 - bend + skew - .012} 0 ${1 - bend + skew - .07}
-                        L 0 ${bend + skew + .07} Q 0 ${bend + skew + .012} .035 ${bend + skew} Z`} />
-                    </clipPath>
-                  </svg>}
                   <button
                     type="button"
                     className="work-card-link"
-                    style={mobileGallery ? undefined : { clipPath: `url(#card-curve-${project.id})` }}
                     tabIndex={hidden ? -1 : 0}
                     aria-haspopup="dialog"
                     onClick={() => setProjectDetail({ project, scene: null })}
                   >
                     <span className="work-thumb" aria-hidden="true">
-                      {project.screen && <>
-                        <DemoImage file={project.screen} alt="" />
-                        {!mobileGallery && <span className="work-thumb-dent"><DemoImage file={project.screen} alt="" /></span>}
-                      </>}
+                      {project.screen && <DemoImage file={project.screen} alt="" />}
                     </span>
                     <span className="work-card-title">
                       <strong>{project.title}</strong>
