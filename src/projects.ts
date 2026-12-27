@@ -85,6 +85,7 @@ export const galleryProjects: Project[] = [
     period: '2026.11–2026.12',
     summary: '병원별 바이럴 콘텐츠 제작 현황을 조회하는 사내 대시보드입니다.',
     scope: dashboardScope,
+    stack: ['React', 'TypeScript', 'Vite', 'Node.js', 'Fastify', 'PostgreSQL', 'Google Sheets API', 'Google Drive API', 'Vercel'],
     demo:  'https://demo-viral-dashboard.vercel.app/',
     github: 'https://github.com/h-juhee/demo_viral_dashboard',
   },
